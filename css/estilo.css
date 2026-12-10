@@ -478,6 +478,28 @@ h1 em, .secreto em {
   box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
   animation: aparecer .5s cubic-bezier(.2, .8, .2, 1) both;
 }
+.pin-zona { position: relative; }
+.cerrar {
+  position: absolute; top: 12px; right: 12px;
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--linea);
+  background: rgba(11, 23, 20, .55);
+  color: var(--crema);
+  display: grid; place-items: center;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.cerrar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.cerrar:hover { background: rgba(123, 18, 48, .55); border-color: var(--oro); transform: rotate(90deg); }
+.cerrar:focus-visible { outline: 2px solid var(--oro-claro); outline-offset: 3px; }
+.boton-borde {
+  background: transparent;
+  color: var(--crema);
+  border: 1.5px solid rgba(246, 223, 168, .45);
+}
+.boton-borde:hover { background: rgba(246, 223, 168, .08); border-color: var(--oro); }
+.pin-nota { margin: 4px 0 0; font-size: 14.5px; color: var(--suave); }
 .pin-esfera { display: flex; justify-content: center; margin-top: -8px; }
 .pin-esfera .esfera-btn { cursor: default; animation-duration: 3s; }
 .pin-esfera .bola { width: 100px; }
@@ -518,7 +540,7 @@ h1 em, .secreto em {
 .pin.error { animation: sacudir .42s ease; }
 @keyframes sacudir { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 .pin-error { min-height: 1.5em; margin: 6px 0 0; color: #ffb3bf; font-size: 15.5px; }
-.pin-botones { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 10px; }
+.pin-botones { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 10px; }
 .pin-botones .boton { max-width: 280px; }
 .boton:disabled { opacity: .5; cursor: default; transform: none; filter: none; }
 .boton-texto {

@@ -179,7 +179,7 @@ function elegir(p, i) {
     ? 'Crea un PIN de 4 números. Te lo pediremos si vuelves a entrar, y así nadie más puede ver tu resultado.'
     : 'Escribe tu PIN de 4 números.'
   $('pin-entrar').textContent = elegido.nuevo ? 'Crear PIN y entrar' : 'Entrar'
-  $('pin-volver').textContent = `No soy ${p.nombre}`
+  $('pin-nota').textContent = `¿No eres ${p.nombre}? Toca Cancelar y elige tu nombre.`
   $('pin-error').textContent = ''
   $('pin').value = ''
   $('pin-cajas').classList.remove('error')
@@ -202,7 +202,10 @@ $('pin').addEventListener('focus', pintarCajas)
 $('pin').addEventListener('blur', pintarCajas)
 $('pin').addEventListener('keydown', e => { if (e.key === 'Enter' && $('pin').value.length === 4) entrar() })
 $('pin-entrar').addEventListener('click', entrar)
-$('pin-volver').addEventListener('click', () => { elegido = null; cargarNombres() })
+const cancelarPin = () => { elegido = null; $('pin').blur(); cargarNombres() }
+$('pin-volver').addEventListener('click', cancelarPin)
+$('pin-cerrar').addEventListener('click', cancelarPin)
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('vista-pin').hidden) cancelarPin() })
 
 const errorPin = texto => {
   $('pin-error').textContent = texto
