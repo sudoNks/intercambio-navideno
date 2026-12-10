@@ -1,5 +1,5 @@
 let ctx = null
-let encendido = localStorage.getItem('intercambio:sonido') !== 'no'
+let encendido = false
 let mezcla = null
 let musicaGan = null
 let ruido = null
@@ -110,6 +110,7 @@ const programar = () => {
 }
 
 export function activar() {
+  if (!encendido) return
   crear()
   if (ctx?.state === 'suspended') ctx.resume()
   if (encendido && !sonando) iniciarMusica()
@@ -138,7 +139,6 @@ export function estaEncendido() { return encendido }
 
 export function alternar() {
   encendido = !encendido
-  localStorage.setItem('intercambio:sonido', encendido ? 'si' : 'no')
   crear()
   if (ctx) {
     if (ctx.state === 'suspended') ctx.resume()
