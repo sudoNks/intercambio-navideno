@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Intercambio navideño</title>
+<meta name="description" content="Toca tu nombre, gira la ruleta y descubre a quién le vas a regalar.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1714">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Intercambio navideño 🎄">
+<meta property="og:description" content="Toca tu nombre, gira la ruleta y descubre a quién le vas a regalar.">
+<meta property="og:url" content="https://sudonks.github.io/intercambio-navideno/">
+<meta property="og:image" content="https://sudonks.github.io/intercambio-navideno/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500;1,9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<canvas id="nieve" aria-hidden="true"></canvas>
+
+<button id="sonido" class="sonido" type="button" aria-pressed="true" title="Quitar música">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path class="nota" d="M9 18V6l11-2v12"/><circle class="nota-bola" cx="6.5" cy="18" r="2.6"/><circle class="nota-bola" cx="17.5" cy="16" r="2.6"/><path class="mute" d="M3 3l18 18"/></svg>
+  <span class="oculto">Música</span>
+</button>
+
+<main class="pagina">
+  <header class="cabeza">
+    <p class="sello"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 6.9H22l-6 4.6 2.3 7L12 16.2 5.7 20.5 8 13.5 2 8.9h7.6z"/></svg><span id="titulo-evento">Intercambio navideño</span></p>
+    <h1 id="titular">¿A quién le vas a <em>regalar</em>?</h1>
+    <p id="saludo" class="saludo">Cargando…</p>
+  </header>
+
+  <section id="vista-nombres" class="nombres" hidden>
+    <ul class="personas" id="personas"></ul>
+    <p class="progreso" id="progreso"></p>
+  </section>
+
+  <section id="vista-pin" class="pin-zona" hidden>
+    <div class="pin-esfera" id="pin-esfera" aria-hidden="true"></div>
+    <h2 class="pin-titulo" id="pin-titulo"></h2>
+    <p class="pin-texto" id="pin-texto"></p>
+    <label class="pin" id="pin-cajas">
+      <span class="oculto">PIN de 4 números</span>
+      <input id="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="go">
+      <span class="caja"></span><span class="caja"></span><span class="caja"></span><span class="caja"></span>
+    </label>
+    <p class="pin-error" id="pin-error" role="alert"></p>
+    <div class="pin-botones">
+      <button class="boton boton-oro" id="pin-entrar" type="button" disabled>Entrar</button>
+      <button class="boton-texto" id="pin-volver" type="button"></button>
+    </div>
+  </section>
+
+  <section id="vista-ruleta" class="ruleta-zona" hidden>
+    <div class="ruleta" id="ruleta">
+      <div class="aro-luz" aria-hidden="true"></div>
+      <canvas id="rueda" aria-label="Ruleta con los nombres de los participantes" role="img"></canvas>
+      <svg class="puntero" id="puntero" viewBox="0 0 60 80" aria-hidden="true">
+        <defs>
+          <linearGradient id="oroP" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fbe7b5"/><stop offset=".5" stop-color="#d8b26e"/><stop offset="1" stop-color="#9c7434"/>
+          </linearGradient>
+        </defs>
+        <path d="M30 78 L8 30 A24 24 0 1 1 52 30 Z" fill="url(#oroP)" stroke="#5c3f12" stroke-width="2"/>
+        <circle cx="30" cy="24" r="9" fill="#7b1230" stroke="#fbe7b5" stroke-width="2"/>
+      </svg>
+      <button id="girar" class="centro" type="button">
+        <span class="centro-brillo" aria-hidden="true"></span>
+        <span class="centro-texto">Girar</span>
+      </button>
+    </div>
+    <p id="ayuda" class="ayuda">Tócala una vez. El sorteo ya está hecho y es secreto.</p>
+  </section>
+
+  <section id="vista-resultado" class="resultado" hidden aria-live="polite">
+    <p class="resultado-pre">Te toca regalarle a</p>
+    <p class="resultado-nombre" id="resultado-nombre"></p>
+    <div class="adorno" aria-hidden="true"><span></span><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H22l-6 4.6 2.3 7L12 16.2 5.7 20.5 8 13.5 2 8.9h7.6z"/></svg><span></span></div>
+
+    <div class="tarjetas">
+      <figure class="tarjeta">
+        <img id="img-tarjeta" alt="Tarjeta con tu resultado del intercambio">
+        <figcaption>Tu tarjeta</figcaption>
+        <button class="boton boton-oro" id="bajar-tarjeta" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+          Descargar tarjeta
+        </button>
+      </figure>
+      <figure class="tarjeta">
+        <img id="img-etiqueta" alt="Etiqueta para pegar en el regalo">
+        <figcaption>Etiqueta para el regalo</figcaption>
+        <button class="boton boton-vino" id="bajar-etiqueta" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+          Descargar etiqueta
+        </button>
+      </figure>
+    </div>
+    <p class="secreto">Shh… <em>es secreto.</em> No le digas a nadie a quién te tocó.</p>
+    <button class="boton-texto" id="salir" type="button">Salir (si estás en una compu compartida)</button>
+  </section>
+
+  <section id="vista-aviso" class="aviso" hidden>
+    <div class="aviso-icono" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><path d="M32 4v8" /><circle cx="32" cy="38" r="22"/><path d="M14 32c8 6 28 6 36 0" /><rect x="26" y="10" width="12" height="7" rx="2"/></svg>
+    </div>
+    <p id="aviso-texto"></p>
+    <button class="boton boton-oro" id="aviso-boton" type="button" hidden>Intentar de nuevo</button>
+  </section>
+
+</main>
+
+
+<script src="config.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

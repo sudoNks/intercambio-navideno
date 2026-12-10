@@ -1,0 +1,1 @@
+window.INTERCAMBIO = {"api":"https://script.google.com/macros/s/AKfycbxKYTUe2tJfOwYPNZtzhrtJ4xa2M1Eb3kDw3B7LtnI9R758afqBzNVSEXhSvluuZmP5XA/exec","evento":{"titulo":"Intercambio navideño","anio":2026,"fecha":"","monto":""},"total":7}
