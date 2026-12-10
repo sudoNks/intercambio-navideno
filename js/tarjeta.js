@@ -1,13 +1,13 @@
 const W = 1080
 const H = 1350
-const SERIF = '"Fraunces", Georgia, serif'
+const MANO = '"Caveat", "Segoe Print", cursive'
 const SANS = '"Atkinson Hyperlegible", "Segoe UI", sans-serif'
 
 export async function cargarFuentes() {
   if (!document.fonts?.load) return
   await Promise.allSettled([
-    document.fonts.load(`italic 700 120px ${SERIF}`),
-    document.fonts.load(`italic 500 60px ${SERIF}`),
+    document.fonts.load(`700 120px ${MANO}`),
+    document.fonts.load(`600 60px ${MANO}`),
     document.fonts.load(`700 30px ${SANS}`),
     document.fonts.load(`400 30px ${SANS}`)
   ])
@@ -61,39 +61,52 @@ const ajustar = (ctx, texto, estilo, maxTam, minTam, ancho) => {
 
 const oroLineal = (ctx, y0, y1) => {
   const g = ctx.createLinearGradient(0, y0, 0, y1)
-  g.addColorStop(0, '#fff3d0')
-  g.addColorStop(0.45, '#f1d293')
-  g.addColorStop(0.8, '#d8b26e')
-  g.addColorStop(1, '#a87d3c')
+  g.addColorStop(0, '#fff4d6')
+  g.addColorStop(0.45, '#ffd98a')
+  g.addColorStop(0.8, '#f2b84b')
+  g.addColorStop(1, '#c98a2a')
   return g
 }
 
-const esfera = (ctx, x, y, r, c1, c2, cuerda) => {
-  ctx.strokeStyle = 'rgba(241, 210, 147, .7)'
-  ctx.lineWidth = 3
-  ctx.beginPath()
-  ctx.moveTo(x, cuerda)
-  ctx.lineTo(x, y - r - 14)
-  ctx.stroke()
-  const tapa = oroLineal(ctx, y - r - 18, y - r + 4)
-  ctx.fillStyle = tapa
-  redondo(ctx, x - r * 0.28, y - r - 18, r * 0.56, 22, 5)
+const regalo = (ctx, cx, base, w, h, color, cinta) => {
+  const x = cx - w / 2
+  const y = base - h
+  ctx.save()
+  ctx.shadowColor = 'rgba(4, 8, 30, .5)'
+  ctx.shadowBlur = 24
+  ctx.shadowOffsetY = 10
+  ctx.fillStyle = color
+  redondo(ctx, x, y, w, h, 10)
   ctx.fill()
-  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r)
-  g.addColorStop(0, c1)
-  g.addColorStop(1, c2)
-  ctx.fillStyle = g
-  ctx.beginPath()
-  ctx.arc(x, y, r, 0, Math.PI * 2)
+  ctx.restore()
+  const luz = ctx.createLinearGradient(x, y, x + w, y + h)
+  luz.addColorStop(0, 'rgba(255,255,255,.22)')
+  luz.addColorStop(0.5, 'rgba(255,255,255,0)')
+  luz.addColorStop(1, 'rgba(0,0,0,.18)')
+  ctx.fillStyle = luz
+  redondo(ctx, x, y, w, h, 10)
   ctx.fill()
-  ctx.strokeStyle = 'rgba(255, 240, 200, .55)'
-  ctx.lineWidth = 2.5
+  ctx.fillStyle = color
+  redondo(ctx, x - 8, y - 4, w + 16, h * 0.22, 8)
+  ctx.fill()
+  ctx.fillStyle = 'rgba(0,0,0,.12)'
+  ctx.fillRect(x, y + h * 0.18 - 4, w, 6)
+  ctx.fillStyle = cinta
+  ctx.fillRect(cx - w * 0.08, y - 4, w * 0.16, h + 4)
+  ctx.fillRect(x - 8, y + h * 0.04, w + 16, h * 0.1)
+  ctx.strokeStyle = cinta
+  ctx.lineWidth = Math.max(8, w * 0.07)
+  ctx.lineCap = 'round'
+  for (const s of [-1, 1]) {
+    ctx.beginPath()
+    ctx.moveTo(cx, y - 6)
+    ctx.bezierCurveTo(cx + s * w * 0.12, y - h * 0.5, cx + s * w * 0.42, y - h * 0.38, cx + s * 6, y - 6)
+    ctx.stroke()
+  }
+  ctx.lineCap = 'butt'
+  ctx.fillStyle = cinta
   ctx.beginPath()
-  ctx.ellipse(x, y, r * 0.98, r * 0.28, 0, 0, Math.PI * 2)
-  ctx.stroke()
-  ctx.fillStyle = 'rgba(255,255,255,.35)'
-  ctx.beginPath()
-  ctx.ellipse(x - r * 0.38, y - r * 0.42, r * 0.22, r * 0.12, -0.6, 0, Math.PI * 2)
+  ctx.arc(cx, y - 6, w * 0.07, 0, Math.PI * 2)
   ctx.fill()
 }
 
@@ -125,21 +138,65 @@ const floritura = (ctx, y, color, ancho = 300) => {
   estrella(ctx, W / 2, y, 16)
 }
 
+const colinas = (ctx, azar) => {
+  ctx.save()
+  redondo(ctx, 58, 58, W - 116, H - 116, 24)
+  ctx.clip()
+  const capas = [[1190, 'rgba(155, 175, 232, .55)'], [1225, 'rgba(214, 224, 250, .85)'], [1265, '#eef2fc']]
+  capas.forEach(([y0, color], k) => {
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.moveTo(0, H)
+    for (let x = 0; x <= W; x += 20) ctx.lineTo(x, y0 + Math.sin(x / (150 + k * 40) + k * 2) * (24 - k * 5))
+    ctx.lineTo(W, H)
+    ctx.closePath()
+    ctx.fill()
+    if (k === 1) {
+      for (let i = 0; i < 9; i++) {
+        const x = 90 + i * 110 + (azar() - 0.5) * 40
+        const h = 50 + azar() * 50
+        const b = y0 + Math.sin(x / 150 + 2) * 19 + 6
+        ctx.fillStyle = '#1f6447'
+        ctx.beginPath()
+        ctx.moveTo(x, b - h)
+        ctx.lineTo(x + h * 0.32, b)
+        ctx.lineTo(x - h * 0.32, b)
+        ctx.closePath()
+        ctx.fill()
+        ctx.fillStyle = '#eef2fc'
+        ctx.beginPath()
+        ctx.moveTo(x, b - h)
+        ctx.lineTo(x + h * 0.12, b - h * 0.62)
+        ctx.lineTo(x - h * 0.12, b - h * 0.62)
+        ctx.closePath()
+        ctx.fill()
+      }
+    }
+  })
+  ctx.restore()
+  ctx.fillStyle = 'rgba(244, 247, 255, .9)'
+}
+
 function dibujarTarjeta(ctx, { de, para, evento }) {
   const azar = azarFijo(de + para)
   const fondo = ctx.createLinearGradient(0, 0, 0, H)
-  fondo.addColorStop(0, '#13291f')
-  fondo.addColorStop(1, '#0a1512')
+  fondo.addColorStop(0, '#1a2766')
+  fondo.addColorStop(1, '#0a1033')
   ctx.fillStyle = fondo
   ctx.fillRect(0, 0, W, H)
-  const halo = ctx.createRadialGradient(W / 2, 120, 40, W / 2, 200, 760)
-  halo.addColorStop(0, 'rgba(141, 24, 56, .65)')
-  halo.addColorStop(1, 'rgba(141, 24, 56, 0)')
+  const halo = ctx.createRadialGradient(W * 0.3, 80, 40, W * 0.3, 160, 720)
+  halo.addColorStop(0, 'rgba(127, 240, 204, .38)')
+  halo.addColorStop(1, 'rgba(127, 240, 204, 0)')
   ctx.fillStyle = halo
+  ctx.fillRect(0, 0, W, H)
+  const halo2 = ctx.createRadialGradient(W * 0.78, 120, 40, W * 0.78, 200, 680)
+  halo2.addColorStop(0, 'rgba(169, 152, 255, .36)')
+  halo2.addColorStop(1, 'rgba(169, 152, 255, 0)')
+  ctx.fillStyle = halo2
   ctx.fillRect(0, 0, W, H)
 
   for (let i = 0; i < 140; i++) {
-    ctx.fillStyle = `rgba(247, 240, 227, ${0.12 + azar() * 0.4})`
+    ctx.fillStyle = `rgba(244, 247, 255, ${0.14 + azar() * 0.45})`
     ctx.beginPath()
     ctx.arc(azar() * W, azar() * H, 0.8 + azar() * 2.6, 0, Math.PI * 2)
     ctx.fill()
@@ -153,73 +210,74 @@ function dibujarTarjeta(ctx, { de, para, evento }) {
   redondo(ctx, 58, 58, W - 116, H - 116, 24)
   ctx.stroke()
 
-  esfera(ctx, 300, 250, 50, '#d2405c', '#5e0c24', 58)
-  esfera(ctx, 540, 320, 66, '#f6dfa8', '#9c7434', 58)
-  esfera(ctx, 780, 230, 44, '#3c8a66', '#0f2f23', 58)
+  regalo(ctx, 300, 420, 150, 120, '#2f8f74', '#fff4d6')
+  regalo(ctx, 540, 420, 190, 170, '#e2474f', '#ffd27a')
+  regalo(ctx, 780, 420, 140, 100, '#f2c14e', '#e2474f')
 
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
-  ctx.fillStyle = '#f1d293'
+  ctx.fillStyle = '#ffd27a'
   ctx.font = `700 28px ${SANS}`
-  espaciado(ctx, `${evento.titulo} ${evento.anio}`.toUpperCase(), W / 2, 500, 7)
+  espaciado(ctx, `${evento.titulo} ${evento.anio}`.toUpperCase(), W / 2, 560, 7)
 
-  ctx.fillStyle = '#fbf3e4'
-  let a = ajustar(ctx, `${de},`, t => `italic 500 ${t}px ${SERIF}`, 74, 40, 860)
-  ctx.font = `italic 500 ${a.tam}px ${SERIF}`
-  ctx.fillText(a.texto, W / 2, 610)
+  ctx.fillStyle = '#f4f7ff'
+  let a = ajustar(ctx, `${de},`, t => `600 ${t}px ${MANO}`, 96, 50, 860)
+  ctx.font = `600 ${a.tam}px ${MANO}`
+  ctx.fillText(a.texto, W / 2, 680)
 
-  ctx.fillStyle = 'rgba(247, 240, 227, .8)'
+  ctx.fillStyle = 'rgba(232, 238, 255, .86)'
   ctx.font = `400 40px ${SANS}`
-  ctx.fillText('te toca regalarle a', W / 2, 680)
+  ctx.fillText('te toca regalarle a', W / 2, 750)
 
-  a = ajustar(ctx, para, t => `italic 700 ${t}px ${SERIF}`, 160, 64, 880)
-  ctx.font = `italic 700 ${a.tam}px ${SERIF}`
-  ctx.shadowColor = 'rgba(216, 178, 110, .45)'
+  a = ajustar(ctx, para, t => `700 ${t}px ${MANO}`, 200, 80, 880)
+  ctx.font = `700 ${a.tam}px ${MANO}`
+  ctx.shadowColor = 'rgba(255, 210, 122, .45)'
   ctx.shadowBlur = 30
-  ctx.fillStyle = oroLineal(ctx, 820 - a.tam * 0.8, 820)
-  ctx.fillText(a.texto, W / 2, 830)
+  ctx.fillStyle = oroLineal(ctx, 900 - a.tam * 0.8, 900)
+  ctx.fillText(a.texto, W / 2, 910)
   ctx.shadowBlur = 0
 
-  floritura(ctx, 920, '#d8b26e')
+  floritura(ctx, 990, '#ffd27a')
 
   const lineas = []
   if (evento.fecha) lineas.push(['Fecha', evento.fecha])
   if (evento.monto) lineas.push(['Monto', evento.monto])
-  let y = 990
+  let y = 1050
   for (const [k, v] of lineas) {
     ctx.font = `700 26px ${SANS}`
-    ctx.fillStyle = '#d8b26e'
+    ctx.fillStyle = '#ffd27a'
     espaciado(ctx, k.toUpperCase(), W / 2, y, 5)
     ctx.font = `400 38px ${SANS}`
-    ctx.fillStyle = '#fbf3e4'
+    ctx.fillStyle = '#f4f7ff'
     const b = ajustar(ctx, v, t => `400 ${t}px ${SANS}`, 38, 24, 860)
     ctx.font = `400 ${b.tam}px ${SANS}`
     ctx.fillText(b.texto, W / 2, y + 48)
     y += 100
   }
 
-  ctx.font = `italic 500 42px ${SERIF}`
-  ctx.fillStyle = 'rgba(247, 240, 227, .85)'
-  ctx.fillText('Shh… es secreto', W / 2, H - 100)
+  ctx.font = `600 58px ${MANO}`
+  ctx.fillStyle = 'rgba(244, 247, 255, .9)'
+  colinas(ctx, azar)
+  ctx.fillText('Shh… es secreto', W / 2, 1110)
 }
 
 function dibujarEtiqueta(ctx, { para, evento }) {
   const azar = azarFijo('etiqueta' + para)
-  ctx.fillStyle = '#7b1230'
+  ctx.fillStyle = '#1a2766'
   ctx.fillRect(0, 0, W, H)
   const halo = ctx.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 900)
-  halo.addColorStop(0, 'rgba(179, 33, 59, .9)')
-  halo.addColorStop(1, 'rgba(60, 6, 22, 1)')
+  halo.addColorStop(0, 'rgba(52, 72, 160, .95)')
+  halo.addColorStop(1, 'rgba(10, 16, 51, 1)')
   ctx.fillStyle = halo
   ctx.fillRect(0, 0, W, H)
-  ctx.fillStyle = 'rgba(246, 223, 168, .18)'
+  ctx.fillStyle = 'rgba(255, 233, 180, .2)'
   for (let i = 0; i < 70; i++) estrella(ctx, azar() * W, azar() * H, 4 + azar() * 7)
 
   const x = 110, y = 150, w = W - 220, h = H - 260
   ctx.shadowColor = 'rgba(0,0,0,.45)'
   ctx.shadowBlur = 40
   ctx.shadowOffsetY = 16
-  ctx.fillStyle = '#f7efe0'
+  ctx.fillStyle = '#fffaf0'
   ctx.beginPath()
   ctx.moveTo(x + w / 2, y - 60)
   ctx.lineTo(x + w, y + 70)
@@ -233,7 +291,7 @@ function dibujarEtiqueta(ctx, { para, evento }) {
   ctx.shadowBlur = 0
   ctx.shadowOffsetY = 0
 
-  ctx.strokeStyle = '#c9a35e'
+  ctx.strokeStyle = '#e0b25c'
   ctx.lineWidth = 3
   ctx.beginPath()
   ctx.moveTo(x + w / 2, y - 30)
@@ -246,16 +304,16 @@ function dibujarEtiqueta(ctx, { para, evento }) {
   ctx.closePath()
   ctx.stroke()
 
-  ctx.fillStyle = '#3c0616'
+  ctx.fillStyle = '#1a2766'
   ctx.beginPath()
   ctx.arc(x + w / 2, y + 40, 26, 0, Math.PI * 2)
   ctx.fill()
-  ctx.strokeStyle = '#c9a35e'
+  ctx.strokeStyle = '#e0b25c'
   ctx.lineWidth = 6
   ctx.beginPath()
   ctx.arc(x + w / 2, y + 40, 30, 0, Math.PI * 2)
   ctx.stroke()
-  ctx.strokeStyle = '#d8b26e'
+  ctx.strokeStyle = '#e2474f'
   ctx.lineWidth = 9
   ctx.lineCap = 'round'
   ctx.beginPath()
@@ -270,28 +328,28 @@ function dibujarEtiqueta(ctx, { para, evento }) {
 
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
-  ctx.fillStyle = '#9c7434'
+  ctx.fillStyle = '#b07a2a'
   ctx.font = `700 30px ${SANS}`
   espaciado(ctx, 'PARA', W / 2, 400, 10)
 
-  const a = ajustar(ctx, para, t => `italic 700 ${t}px ${SERIF}`, 150, 60, w - 120)
-  ctx.font = `italic 700 ${a.tam}px ${SERIF}`
-  ctx.fillStyle = '#7b1230'
+  const a = ajustar(ctx, para, t => `700 ${t}px ${MANO}`, 190, 80, w - 120)
+  ctx.font = `700 ${a.tam}px ${MANO}`
+  ctx.fillStyle = '#c4303f'
   ctx.fillText(a.texto, W / 2, 560)
 
-  floritura(ctx, 650, '#c9a35e', 260)
+  floritura(ctx, 650, '#e0b25c', 260)
 
-  ctx.fillStyle = '#9c7434'
+  ctx.fillStyle = '#b07a2a'
   ctx.font = `700 30px ${SANS}`
   espaciado(ctx, 'DE', W / 2, 770, 10)
-  ctx.font = `italic 500 76px ${SERIF}`
-  ctx.fillStyle = '#143d2e'
+  ctx.font = `600 96px ${MANO}`
+  ctx.fillStyle = '#1f6b55'
   ctx.fillText('Tu Santa secreto', W / 2, 870)
 
-  ctx.font = `italic 500 44px ${SERIF}`
-  ctx.fillStyle = '#7b1230'
+  ctx.font = `600 62px ${MANO}`
+  ctx.fillStyle = '#c4303f'
   ctx.fillText(`Feliz Navidad ${evento.anio}`, W / 2, 1040)
-  ctx.fillStyle = '#c9a35e'
+  ctx.fillStyle = '#e0b25c'
   estrella(ctx, W / 2 - 250, 1026, 12)
   estrella(ctx, W / 2 + 250, 1026, 12)
 }

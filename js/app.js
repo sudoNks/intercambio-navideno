@@ -2,6 +2,7 @@ import { crearRuleta } from './ruleta.js'
 import { iniciarNieve } from './nieve.js'
 import { crearImagenes, descargar } from './tarjeta.js'
 import * as sonido from './sonido.js'
+import { crearEscena, colorCinta } from './escena.js'
 
 const C = window.INTERCAMBIO ?? {}
 const $ = id => document.getElementById(id)
@@ -9,21 +10,41 @@ const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const fx = iniciarNieve($('nieve'))
 const vistas = ['vista-nombres', 'vista-pin', 'vista-ruleta', 'vista-resultado', 'vista-aviso']
 
-const COLORES = [
-  { c1: '#ff8a9b', c2: '#c4163c', c3: '#3d0310', tinta: '#fbe7b5', brillo: 'rgba(255, 70, 100, .6)', patron: 'banda' },
-  { c1: '#fff6d8', c2: '#dcaa4f', c3: '#5e3b0b', tinta: '#6b0f26', brillo: 'rgba(255, 210, 120, .6)', patron: 'rayas' },
-  { c1: '#8ef0c0', c2: '#13895a', c3: '#02251a', tinta: '#fbe7b5', brillo: 'rgba(80, 230, 160, .5)', patron: 'banda' },
-  { c1: '#ffffff', c2: '#eadfce', c3: '#9a8463', tinta: '#7b1230', brillo: 'rgba(255, 250, 235, .55)', patron: 'brillo' },
-  { c1: '#d65a7c', c2: '#74102f', c3: '#1c020a', tinta: '#fbe7b5', brillo: 'rgba(214, 90, 124, .55)', patron: 'brillo' },
-  { c1: '#ffffff', c2: '#b9c4ce', c3: '#3f4a55', tinta: '#7b1230', brillo: 'rgba(210, 225, 240, .55)', patron: 'banda' }
-]
-
 let sesion = null
 let participantes = []
 
+let escena = null
+try {
+  escena = crearEscena({ lienzo: $('arbol'), capa: $('etiquetas'), alElegir: i => elegir(participantes[i], i), quieto })
+} catch {
+  document.body.classList.add('sin-3d')
+  $('arbol-zona').append($('etiquetas'))
+}
+
+const encuadrar = () => {
+  if (!escena) return
+  const alto = window.innerHeight || 1
+  if (!$('vista-nombres').hidden) {
+    const r = $('arbol-zona').getBoundingClientRect()
+    escena.encuadrar((r.top + r.bottom) / 2 / alto, Math.max(0.3, r.height / alto * 0.94))
+  } else {
+    escena.encuadrar(0.52, 0.86)
+  }
+}
+addEventListener('resize', encuadrar)
+addEventListener('scroll', encuadrar, { passive: true })
+
 const mostrarVista = (...visibles) => {
   for (const v of vistas) $(v).hidden = !visibles.includes(v)
+  const nombres = visibles.includes('vista-nombres')
+  $('etiquetas').hidden = !nombres
+  document.body.classList.toggle('en-fondo', !nombres)
+  escena?.modo(nombres ? 'nombres' : 'fondo')
+  requestAnimationFrame(encuadrar)
 }
+
+$('flecha-izq').addEventListener('click', () => escena?.empujar(-1))
+$('flecha-der').addEventListener('click', () => escena?.empujar(1))
 
 const pintarSonido = () => {
   const on = sonido.estaEncendido()
@@ -69,50 +90,30 @@ const saludo = (...partes) => {
   }
 }
 
-const esfera = (nombre, i, { boton = true } = {}) => {
-  const c = COLORES[i % COLORES.length]
+const etiqueta = (p, i, { boton = true } = {}) => {
   const el = document.createElement(boton ? 'button' : 'div')
-  if (boton) { el.type = 'button'; el.setAttribute('aria-label', `Soy ${nombre}`) }
-  el.className = 'esfera-btn'
-  el.style.setProperty('--c1', c.c1)
-  el.style.setProperty('--c2', c.c2)
-  el.style.setProperty('--c3', c.c3)
-  el.style.setProperty('--tinta', c.tinta)
-  el.style.setProperty('--brillo', c.brillo)
-  el.innerHTML = '<span class="cuerda"></span><span class="tapa"></span><span class="bola patron-' + c.patron + '"><span class="inicial"></span></span><span class="nombre-persona"></span><span class="marca"></span>'
-  el.querySelector('.inicial').textContent = [...nombre][0].toUpperCase()
-  el.querySelector('.nombre-persona').textContent = nombre
+  if (boton) { el.type = 'button'; el.setAttribute('aria-label', `Soy ${p.nombre}`) }
+  el.className = 'etiqueta' + (p.giro ? ' giro' : p.entro ? ' entro' : '')
+  el.style.setProperty('--cinta', colorCinta(i))
+  el.style.setProperty('--dur', `${3.4 + (i % 4) * 0.5}s`)
+  el.style.setProperty('--retraso', `${-(i * 0.83)}s`)
+  el.innerHTML = '<span class="etiqueta-papel"><span class="etiqueta-nombre"></span><span class="etiqueta-marca"></span></span>'
+  el.querySelector('.etiqueta-nombre').textContent = p.nombre
+  el.querySelector('.etiqueta-marca').textContent = p.giro ? '✓ Ya giró' : p.entro ? 'Ya entró' : ''
   return el
 }
 
-const pintarCargando = n => {
-  const ul = $('personas')
-  ul.replaceChildren()
-  for (let i = 0; i < n; i++) {
-    const li = document.createElement('li')
-    li.className = 'persona cargando'
-    li.innerHTML = '<div class="esfera-btn"><span class="cuerda"></span><span class="tapa"></span><span class="bola"></span><span class="nombre-persona"></span><span class="marca"></span></div>'
-    li.style.setProperty('--cuerda', `${18 + (i % 3) * 12}px`)
-    ul.append(li)
-  }
-}
-
 const pintarPersonas = () => {
-  const ul = $('personas')
-  ul.replaceChildren()
-  participantes.forEach((p, i) => {
-    const li = document.createElement('li')
-    li.className = 'persona' + (p.giro ? ' giro' : '')
-    li.style.setProperty('--cuerda', `${16 + ((i * 7) % 3) * 13}px`)
-    li.style.setProperty('--dur', `${3.4 + (i % 4) * 0.45}s`)
-    li.style.setProperty('--retraso', `${-(i * 0.73)}s`)
-    li.style.setProperty('--c-luz', COLORES[(i + 1) % COLORES.length].brillo)
-    const b = esfera(p.nombre, i)
-    b.querySelector('.marca').textContent = p.giro ? '✓ Ya giró' : p.entro ? 'Ya entró' : ''
-    b.addEventListener('click', () => elegir(p, i))
-    li.append(b)
-    ul.append(li)
-  })
+  const lista = participantes.map((p, i) => ({ ...p, el: etiqueta(p, i) }))
+  if (escena) escena.ponerPersonas(lista)
+  else {
+    const capa = $('etiquetas')
+    capa.replaceChildren()
+    lista.forEach((p, i) => {
+      p.el.addEventListener('click', () => elegir(participantes[i], i))
+      capa.append(p.el)
+    })
+  }
   const listos = participantes.filter(p => p.giro).length
   const prog = $('progreso')
   prog.replaceChildren()
@@ -135,9 +136,8 @@ const aviso = (texto, reintentar) => {
 
 async function cargarNombres() {
   sesion = null
-  saludo('Toca tu nombre para empezar.')
+  saludo(participantes.length ? 'Busca tu nombre en el árbol y tócalo.' : 'Cargando el árbol…')
   mostrarVista('vista-nombres')
-  if (!participantes.length) pintarCargando(C.total || 7)
   try {
     const r = await api({ accion: 'estado' })
     if (!r.ok) throw new Error(r.error)
@@ -145,6 +145,7 @@ async function cargarNombres() {
     C.total = participantes.length
     pintarEvento(r.evento)
     pintarPersonas()
+    saludo('Busca tu nombre en el árbol y tócalo.')
   } catch {
     saludo('No pudimos cargar el sorteo.')
     aviso('Revisa tu conexión a internet y vuelve a intentar.', cargarNombres)
@@ -168,8 +169,7 @@ let elegido = null
 function elegir(p, i) {
   sonido.activar()
   elegido = { ...p, i, nuevo: !p.entro }
-  const marco = $('pin-esfera')
-  marco.replaceChildren(esfera(p.nombre, i, { boton: false }))
+  $('pin-etiqueta').replaceChildren(etiqueta(p, i, { boton: false }))
   const t = $('pin-titulo')
   t.replaceChildren('Hola, ')
   const em = document.createElement('em')

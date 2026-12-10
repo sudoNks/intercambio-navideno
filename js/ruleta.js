@@ -3,9 +3,9 @@ const ARRIBA = -Math.PI / 2
 const norm = a => ((a % TAU) + TAU) % TAU
 
 const PALETA = [
-  { fondo: ['#8d1838', '#5e0c24'], texto: '#fbf3e4' },
-  { fondo: ['#1b4d3a', '#0f2f23'], texto: '#fbf3e4' },
-  { fondo: ['#f7efe0', '#e6d6b8'], texto: '#5a0e22' }
+  { fondo: ['#ef5b63', '#b8303d'], texto: '#fffaf0' },
+  { fondo: ['#33a083', '#1b6553'], texto: '#fffaf0' },
+  { fondo: ['#fffaf0', '#efe2c6'], texto: '#2b2342' }
 ]
 
 export function crearRuleta(canvas, nombres, { alTic } = {}) {
@@ -52,7 +52,7 @@ export function crearRuleta(canvas, nombres, { alTic } = {}) {
 
     ctx.beginPath()
     ctx.arc(r, r, rAro * 0.965, 0, TAU)
-    ctx.fillStyle = '#2a0711'
+    ctx.fillStyle = '#0d1440'
     ctx.fill()
 
     ctx.beginPath()
@@ -97,25 +97,25 @@ export function crearRuleta(canvas, nombres, { alTic } = {}) {
     const hasta = rRueda * 0.86
     const ancho = hasta - desde
     const cuerda = 2 * (rRueda * 0.62) * Math.sin(Math.min(seg, Math.PI) / 2)
-    const base = Math.min(rRueda * 0.105, cuerda * 0.62)
+    const base = Math.min(rRueda * 0.15, cuerda * 0.8)
     ctx.textBaseline = 'middle'
     ctx.textAlign = 'left'
     for (let i = 0; i < n; i++) {
       const c = colorDe(i)
       let tam = base
-      ctx.font = `700 ${tam}px "Atkinson Hyperlegible", "Segoe UI", sans-serif`
+      ctx.font = `700 ${tam}px "Caveat", "Segoe Print", cursive`
       let texto = nombres[i]
       let w = ctx.measureText(texto).width
       if (w > ancho) {
         tam = Math.max(base * 0.62, tam * ancho / w)
-        ctx.font = `700 ${tam}px "Atkinson Hyperlegible", "Segoe UI", sans-serif`
+        ctx.font = `700 ${tam}px "Caveat", "Segoe Print", cursive`
         while (ctx.measureText(texto).width > ancho && texto.length > 3) texto = texto.slice(0, -2) + '…'
       }
       ctx.save()
       ctx.translate(r, r)
       ctx.rotate(angulo + (i + 0.5) * seg)
       ctx.fillStyle = c.texto
-      ctx.shadowColor = c.texto === '#5a0e22' ? 'rgba(255,255,255,.4)' : 'rgba(0,0,0,.45)'
+      ctx.shadowColor = c.texto === '#2b2342' ? 'rgba(255,255,255,.4)' : 'rgba(0,0,0,.45)'
       ctx.shadowBlur = lado * 0.006
       ctx.fillText(texto, desde, 0)
       ctx.restore()
@@ -138,7 +138,7 @@ export function crearRuleta(canvas, nombres, { alTic } = {}) {
         ctx.fillStyle = j % 4 < 2 ? '#fff3cf' : '#ffd0d8'
       } else {
         ctx.shadowBlur = 0
-        ctx.fillStyle = 'rgba(246, 223, 168, .35)'
+        ctx.fillStyle = 'rgba(255, 233, 180, .35)'
       }
       ctx.fill()
       ctx.shadowBlur = 0

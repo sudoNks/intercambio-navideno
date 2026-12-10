@@ -27,7 +27,7 @@ export function iniciarNieve(canvas) {
     a: 0.35 + Math.random() * 0.5
   })
 
-  const colores = ['#f6dfa8', '#d8b26e', '#b3213b', '#f7f0e3', '#8d1838', '#2f7a59']
+  const colores = ['#ffd27a', '#ef5b63', '#7ff0cc', '#fffaf0', '#a998ff', '#33a083']
 
   const celebrar = (x = w / 2, y = h * 0.38) => {
     const cantidad = quieto ? 0 : 170
@@ -69,7 +69,7 @@ export function iniciarNieve(canvas) {
       if (c.y > h + 10) Object.assign(c, nuevoCopo(false))
       ctx.beginPath()
       ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2)
-      ctx.fillStyle = `rgba(247, 240, 227, ${c.a})`
+      ctx.fillStyle = `rgba(244, 247, 255, ${c.a})`
       ctx.fill()
     }
     for (let i = confeti.length - 1; i >= 0; i--) {
